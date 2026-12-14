@@ -35,7 +35,7 @@ export const inject = ['connection'];
 export function apply(ctx, config = {}) {
   const settings = {
     apiKeyEnv: nonEmpty(config.apiKeyEnv) ?? 'OPENCODE_GO_API_KEY',
-    baseUrl: (nonEmpty(config.baseUrl) ?? DEFAULT_BASE_URL).replace(/\/+$/, ''),
+    baseUrl: stripTrailingSlashes(nonEmpty(config.baseUrl) ?? DEFAULT_BASE_URL),
     refreshSeconds: positiveNumber(config.refreshSeconds, 45),
     timeoutMs: positiveNumber(config.timeoutMs, 15000),
   };
@@ -198,6 +198,12 @@ function percent(value) {
 
 function round1(value) {
   return Math.round(value * 10) / 10;
+}
+
+function stripTrailingSlashes(value) {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === '/') end -= 1;
+  return value.slice(0, end);
 }
 
 function nonEmpty(value) {
